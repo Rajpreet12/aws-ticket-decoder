@@ -78,9 +78,10 @@ searchBox.addEventListener("input", () => {
     render(errors);
     return;
   }
-  const matches = errors.filter(item => {
+    const words = query.split(/\s+/);
+    const matches = errors.filter(item => {
     const text = [item.title, item.meaning, ...item.keywords].join(" ").toLowerCase();
-    return text.includes(query);
+    return words.every(word => text.includes(word));
   });
   render(matches);
 });
