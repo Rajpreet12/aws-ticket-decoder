@@ -1,1 +1,88 @@
+let errors = [];
+const searchBox = document.getElementById("search");
+const results = document.getElementById("results");
 
+async function loadErrors() {
+  try {
+    const response = await fetch("errors.json");
+    errors = await response.json();
+    render(errors);
+  } catch (err) {
+    results.textContent = "Could not load the error list. Please try again.";
+  }
+}
+
+function makeSection(title, content) {
+  const wrapper = document.createElement("div");
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  wrapper.appendChild(heading);
+  wrapper.appendChild(content);
+  return wrapper;
+}
+
+function makeList(items, ordered) {
+  const list = document.createElement(ordered ? "ol" : "ul");
+  items.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    list.appendChild(li);
+  });
+  return list;
+}
+
+function makeText(text) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  return p;
+}
+
+function makeCode(lines) {
+  const pre = document.createElement("pre");
+  pre.textContent = lines.join("\n");
+  return pre;
+}
+
+function render(list) {
+  results.innerHTML = "";
+
+  if (list.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "No match yet. Try another word, like the service name.";
+    results.appendChild(empty);
+    return;
+  }
+
+  list.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.dataset.testid = "result-card";
+
+    const title = document.createElement("h2");
+    title.textContent = item.title;
+    card.appendChild(title);
+
+    card.appendChild(makeSection("What it means", makeText(item.meaning)));
+    card.appendChild(makeSection("Most common causes (check in order)", makeList(item.causes, true)));
+    card.appendChild(makeSection("How to check", makeCode(item.checks)));
+    card.appendChild(makeSection("Typical fix", makeText(item.fix)));
+
+    results.appendChild(card);
+  });
+}
+
+searchBox.addEventListener("input", () => {
+  const query = searchBox.value.trim().toLowerCase();
+  if (!query) {
+    render(errors);
+    return;
+  }
+  const matches = errors.filter(item => {
+    const text = [item.title, item.meaning, ...item.keywords].join(" ").toLowerCase();
+    return text.includes(query);
+  });
+  render(matches);
+});
+
+loadErrors();
