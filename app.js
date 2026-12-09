@@ -5,10 +5,14 @@ const results = document.getElementById("results");
 async function loadErrors() {
   try {
     const response = await fetch("errors.json");
+    if (!response.ok) {
+      throw new Error("errors.json returned status " + response.status);
+    }
     errors = await response.json();
     render(errors);
   } catch (err) {
-    results.textContent = "Could not load the error list. Please try again.";
+    console.error(err);
+    results.textContent = "Could not load the error list: " + err.message;
   }
 }
 
