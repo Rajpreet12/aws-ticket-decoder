@@ -1,1 +1,53 @@
-
+[
+  {
+    "title": "AccessDenied on S3",
+    "keywords": ["accessdenied", "access denied", "s3", "403", "bucket policy", "permission"],
+    "meaning": "AWS found no policy that allows this action, or something is explicitly blocking it.",
+    "causes": [
+      "The IAM user or role is missing the needed permission (for example s3:GetObject)",
+      "The bucket policy does not allow this user or role",
+      "Block Public Access or an organization policy (SCP) is overriding the permission",
+      "The object is encrypted with a KMS key the caller cannot use"
+    ],
+    "checks": [
+      "aws sts get-caller-identity",
+      "aws s3api get-bucket-policy --bucket BUCKET_NAME",
+      "aws s3api get-public-access-block --bucket BUCKET_NAME"
+    ],
+    "fix": "Add the missing permission to the IAM policy, or correct the bucket policy. If KMS is involved, also allow the role in the key policy."
+  },
+  {
+    "title": "EC2 instance not reachable by SSH",
+    "keywords": ["ssh", "timeout", "timed out", "ec2", "connection refused", "security group", "port 22"],
+    "meaning": "Your connection never reaches the instance, or the instance is not accepting it.",
+    "causes": [
+      "The security group does not allow port 22 from your IP address",
+      "The subnet route table has no route to an internet gateway",
+      "A network ACL is blocking the traffic",
+      "The instance has no public IP, or its status checks are failing",
+      "Wrong key pair or wrong username"
+    ],
+    "checks": [
+      "aws ec2 describe-security-groups --group-ids sg-xxxxxxxx",
+      "aws ec2 describe-route-tables --filters Name=association.subnet-id,Values=subnet-xxxxxxxx",
+      "aws ec2 describe-instance-status --instance-ids i-xxxxxxxx"
+    ],
+    "fix": "Allow port 22 from your IP in the security group, make sure the subnet routes to an internet gateway, and confirm you are using the right key and username."
+  },
+  {
+    "title": "Lambda: Task timed out",
+    "keywords": ["lambda", "timeout", "timed out", "task timed out", "function"],
+    "meaning": "The function ran longer than its configured timeout, so Lambda stopped it.",
+    "causes": [
+      "The timeout setting is too low for the work being done",
+      "The function is waiting on a slow or unreachable service",
+      "The function is in a VPC with no route to the internet or the service it needs",
+      "Cold start or heavy initialization code"
+    ],
+    "checks": [
+      "aws lambda get-function-configuration --function-name FUNCTION_NAME",
+      "aws logs tail /aws/lambda/FUNCTION_NAME --since 1h"
+    ],
+    "fix": "Raise the timeout if the work is legitimate. If it hangs on a network call, check VPC routing, NAT gateway, and security groups."
+  }
+]
