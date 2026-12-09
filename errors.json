@@ -52,7 +52,7 @@
       "kubectl get events --sort-by=.lastTimestamp"
     ],
     "fix": "Read the previous container's logs first, since they usually show the crash reason. Then fix the config or code, raise memory limits if it was OOMKilled, or loosen the liveness probe settings."
-  }
+  },
   {
     "title": "Lambda: Task timed out",
     "keywords": ["lambda", "timeout", "timed out", "task timed out", "function"],
