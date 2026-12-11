@@ -67,6 +67,12 @@
       "aws lambda get-function-configuration --function-name FUNCTION_NAME",
       "aws logs tail /aws/lambda/FUNCTION_NAME --since 1h"
     ],
-    "fix": "Raise the timeout if the work is legitimate. If it hangs on a network call, check VPC routing, NAT gateway, and security groups."
+    "fix": "Raise the timeout if the work is legitimate. If it hangs on a network call, check VPC routing, NAT gateway, and security groups.",
+      "production": {
+      "situation": "A function that worked for months started timing out every time, right after it was attached to a VPC so it could reach a private database.",
+      "cause": "Inside the VPC, the function lost its internet access. Its calls to a public AWS service never got a reply, so it hung until the timeout.",
+      "resolution": "Added a VPC endpoint for the AWS service the function was calling, so the traffic stayed private. A NAT gateway would also have worked.",
+      "lesson": "If timeouts begin right after a Lambda joins a VPC, check the route table and endpoints before raising the timeout."
+    }
   }
 ]
