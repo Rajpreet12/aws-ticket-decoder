@@ -71,7 +71,15 @@ function render(list) {
     card.appendChild(makeSection("Most common causes (check in order)", makeList(item.causes, true)));
     card.appendChild(makeSection("How to check", makeCode(item.checks)));
     card.appendChild(makeSection("Typical fix", makeText(item.fix)));
-
+    if (item.production) {
+      const story = document.createElement("div");
+      story.className = "production";
+      story.appendChild(makeSection("Common real-world pattern: what it looked like", makeText(item.production.situation)));
+      story.appendChild(makeSection("What it really was", makeText(item.production.cause)));
+      story.appendChild(makeSection("What fixed it", makeText(item.production.resolution)));
+      story.appendChild(makeSection("Lesson", makeText(item.production.lesson)));
+      card.appendChild(story);
+    }
     results.appendChild(card);
   });
 }
